@@ -1,0 +1,193 @@
+# KernelAegis Configuration File
+
+# Data Collection Settings
+collection:
+  # Interval between metric collections (seconds)
+  interval: 5
+  
+  # System metrics to collect
+  metrics:
+    - cpu_usage
+    - cpu_frequency
+    - memory_usage
+    - memory_available
+    - swap_usage
+    - disk_io_read
+    - disk_io_write
+    - network_bytes_sent
+    - network_bytes_recv
+    - load_average
+    - context_switches
+    - interrupts
+  
+  # Log files to monitor
+  log_files:
+    - /var/log/syslog
+    - /var/log/kern.log
+    - /var/log/messages
+  
+  # Kernel event patterns to watch
+  kernel_events:
+    - "Out of memory"
+    - "segfault"
+    - "kernel panic"
+    - "CPU.*stuck"
+    - "hung_task"
+    - "I/O error"
+    - "filesystem.*error"
+
+# Machine Learning Settings
+ml:
+  # LSTM Model Configuration
+  lstm:
+    sequence_length: 60  # Number of time steps to look back
+    prediction_horizon: 12  # Predict 12 steps ahead (1 minute if interval=5s)
+    epochs: 50
+    batch_size: 32
+    hidden_units: 128
+    dropout: 0.2
+    learning_rate: 0.001
+  
+  # Isolation Forest for Anomaly Detection
+  isolation_forest:
+    contamination: 0.1  # Expected proportion of anomalies
+    n_estimators: 100
+    max_samples: 256
+    random_state: 42
+  
+  # Feature Engineering
+  features:
+    window_sizes: [5, 10, 30]  # Rolling window sizes
+    use_derivatives: true
+    use_rolling_stats: true
+    normalize: true
+
+# Monitoring Settings
+monitoring:
+  # Enable real-time monitoring
+  enabled: true
+  
+  # Check interval (seconds)
+  check_interval: 10
+  
+  # Number of historical predictions to keep
+  history_size: 1000
+  
+  # Save predictions to file
+  save_predictions: true
+  predictions_file: data/predictions.csv
+
+# Alert Settings
+alerts:
+  # Enable alert system
+  enabled: true
+  
+  # Anomaly score threshold (0-1)
+  anomaly_threshold: 0.75
+  
+  # Resource spike thresholds (percentage)
+  thresholds:
+    cpu_usage: 90
+    memory_usage: 85
+    disk_io_read: 500  # MB/s
+    disk_io_write: 500  # MB/s
+    load_average: 10.0
+  
+  # Alert channels
+  channels:
+    console:
+      enabled: true
+      level: warning
+    
+    file:
+      enabled: true
+      path: /var/log/kernelaegis/alerts.log
+      level: info
+    
+    email:
+      enabled: false
+      smtp_server: smtp.gmail.com
+      smtp_port: 587
+      from_address: alerts@example.com
+      to_addresses:
+        - admin@example.com
+      use_tls: true
+    
+    slack:
+      enabled: false
+      webhook_url: ""
+      channel: "#alerts"
+      username: "KernelAegis"
+  
+  # Alert cooldown (seconds) - prevent alert spam
+  cooldown: 300
+
+# Dashboard Settings
+dashboard:
+  # Enable web dashboard
+  enabled: true
+  
+  # Host and port
+  host: 0.0.0.0
+  port: 8080
+  
+  # Update interval (seconds)
+  update_interval: 5
+  
+  # Number of data points to display
+  display_points: 500
+  
+  # Theme
+  theme: dark
+
+# Storage Settings
+storage:
+  # Data directory
+  data_dir: data
+  
+  # Model directory
+  model_dir: models
+  
+  # Log directory
+  log_dir: logs
+  
+  # Maximum CSV file size (MB)
+  max_csv_size: 1000
+  
+  # Data retention (days)
+  retention_days: 30
+
+# Logging Settings
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: INFO
+  
+  # Log format
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Log to file
+  file:
+    enabled: true
+    path: logs/kernelaegis.log
+    max_bytes: 10485760  # 10MB
+    backup_count: 5
+  
+  # Log to console
+  console:
+    enabled: true
+    colorize: true
+
+# Performance Settings
+performance:
+  # Use multiprocessing for data collection
+  multiprocessing: true
+  
+  # Number of worker processes (0 = auto)
+  workers: 0
+  
+  # Enable GPU for ML training (requires CUDA)
+  use_gpu: false
+  
+  # Batch predictions for efficiency
+  batch_predictions: true
+  batch_size: 100
